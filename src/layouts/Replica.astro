@@ -1,0 +1,20 @@
+---
+import '../styles/replica.css';
+const { lang = 'es', titulo } = Astro.props;
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{titulo}</title>
+  <meta name="description" content="Portafolio de Alcides Aucatoma Avila, Ingeniero en Sistemas — desarrollo web, IoT y soporte TI." />
+  <link rel="icon" href="/favicon.svg" />
+  <link rel="preload" as="image" href="/hero/cielo.webp" />
+  <link rel="preload" as="image" href="/hero/figura.webp" />
+</head>
+<body>
+  <slot />
+  <script src="../scripts/replica.js"></script>
+</body>
+</html>
