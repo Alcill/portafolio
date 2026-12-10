@@ -11,6 +11,8 @@ function ruido(x, y) {
   return (l1 + v * (l2 - l1)) * 0.5;
 }
 
+const movil = matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+
 export function lineas(seccion, color) {
   const caja = document.createElement('div');
   caja.className = 'lineas';
@@ -23,7 +25,7 @@ export function lineas(seccion, color) {
   const raton = { x: -9999, y: -9999, sx: -9999, sy: -9999, f: 0, sf: 0 };
 
   function medir() {
-    dpr = Math.min(devicePixelRatio || 1, 1.5);
+    dpr = movil ? 1 : Math.min(devicePixelRatio || 1, 1.5);
     w = cv.clientWidth; h = cv.clientHeight;
     cv.width = w * dpr; cv.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -69,16 +71,17 @@ export function lineas(seccion, color) {
     raton.sx += (raton.x - raton.sx) * 0.12; raton.sy += (raton.y - raton.sy) * 0.12;
     raton.sf += (raton.f - raton.sf) * 0.06;
     raton.f *= 0.985;
-    const oy = Math.max(0, -seccion.getBoundingClientRect().top);
+    const oy = movil ? 0 : Math.max(0, -seccion.getBoundingClientRect().top);
     const activo = raton.sf > 0.01 || raton.f > 0.01;
     if (activo) t += 0.0006;
     if (activo || oy !== ultimoOy) { dibujar(t); ultimoOy = oy; }
     if (activo) pedir();
   }
-  addEventListener('scroll', pedir, { passive: true });
+  if (!movil) addEventListener('scroll', pedir, { passive: true });
   addEventListener('pointermove', (e) => {
     const b = cv.getBoundingClientRect();
     if (e.clientY < b.top || e.clientY > b.bottom) return;
+    if (movil) return;
     raton.x = e.clientX - b.left; raton.y = e.clientY - b.top; raton.f = 1; pedir();
     if (raton.sx < -999) { raton.sx = raton.x; raton.sy = raton.y; }
   }, { passive: true });

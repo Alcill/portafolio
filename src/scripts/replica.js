@@ -6,8 +6,9 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
+let lenis = null;
 if (!quieto) {
-  const lenis = new Lenis({ lerp: 0.09 });
+  lenis = new Lenis({ lerp: 0.09 });
   const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);
   $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
@@ -48,8 +49,8 @@ function navegacion() {
   marcar(id);
   const r = claro.getBoundingClientRect();
   const z = $('#zoompal').getBoundingClientRect();
-  const zBlanco = z.bottom > 40 && z.top < 0 && zpBlanco;
-  nav.classList.toggle('claro', (r.top < 40 && r.bottom > 40) || zBlanco);
+  const zBlanco = zpEstado === 'blanco' && z.bottom > 40 && z.top < 40;
+  nav.classList.toggle('nav--claro', (r.top < 40 && r.bottom > 40) || zBlanco);
 }
 
 /* ── TRAYECTORIA: se ilumina el ítem bajo el cursor ── */
@@ -61,42 +62,65 @@ document.querySelectorAll('.tray__lista').forEach((lista) => {
 });
 function trayectoria() {}
 
-/* ── PALABRA: zoom a través de la letra I ── */
+/* ── PALABRA: zoom a la letra I, disparado al llegar ── */
 const zp = $('#zoompal');
-const zpTxt = $('#zp-medida');
-const zpClip = $('#zp-clip');
-let zpGeo = null;
-function medirPalabra() {
-  const bb = zpTxt.getBBox();
-  const i = zpTxt.textContent.indexOf('I');
-  const c = zpTxt.getExtentOfChar(i);
-  zpGeo = { wx: bb.x + bb.width / 2, wy: bb.y + bb.height / 2, ix: c.x + c.width / 2, iy: c.y + c.height * 0.5, w: bb.width, sw: c.width * 0.42, sh: c.height * 0.6 };
-}
-const zpSvg = $('.zoompal__svg');
 const zpStage = $('.zoompal__stage');
-let zpEstado = '', zpBlanco = false;
-function palabra() {
-  const W = innerWidth, H = innerHeight;
-  const r = zp.getBoundingClientRect();
-  if (r.bottom < 0 || r.top > H) return;
-  if (!zpGeo) medirPalabra();
-  const p = lim(-r.top / (H * 1.3));
-  const e = p * p * (3 - 2 * p);
-  const s0 = (W * 0.86) / zpGeo.w, s1 = Math.max(W, H) * 1.6;
-  const s = s0 * Math.pow(s1 / s0, e);
-  const k = 1 - e;
-  const dx = -s0 * (zpGeo.wx - zpGeo.ix) * k, dy = -s0 * (zpGeo.wy - zpGeo.iy) * k;
-  zpBlanco = s * zpGeo.sw > Math.max(W, H) * 1.15 && s * zpGeo.sh > H * 1.15;
-  if (zpBlanco) {
-    if (zpEstado !== 'b') { zpSvg.style.visibility = 'hidden'; zpStage.style.background = '#FAFAFA'; zpEstado = 'b'; }
+const zpWord = $('#zp-palabra');
+let zpEstado = 'oscuro', zpAnimando = false, ultimoY = scrollY;
+function geometriaI() {
+  zpWord.style.transform = 'none';
+  const nodo = zpWord.firstChild, i = nodo.textContent.indexOf('I');
+  const rg = document.createRange(); rg.setStart(nodo, i); rg.setEnd(nodo, i + 1);
+  const ri = rg.getBoundingClientRect(), rw = zpWord.getBoundingClientRect();
+  const cx = ri.left + ri.width / 2, cy = ri.top + ri.height * 0.55;
+  zpWord.style.transformOrigin = `${cx - rw.left}px ${cy - rw.top}px`;
+  const zr = zpStage.getBoundingClientRect();
+  return { dx: zr.left + zr.width / 2 - cx, dy: zr.top + zr.height / 2 - cy, s: (Math.max(innerWidth, innerHeight) * 2.4) / (ri.width * 0.4) };
+}
+let zpTop = 0;
+function fijar() { if (lenis) lenis.scrollTo(zpTop, { immediate: true, force: true }); scrollTo(0, zpTop); }
+const frenar = (e) => e.preventDefault();
+const teclas = (e) => { if ([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) e.preventDefault(); };
+function bloquear(si) {
+  const op = { passive: false };
+  if (si) {
+    fijar(); lenis?.stop();
+    addEventListener('wheel', frenar, op); addEventListener('touchmove', frenar, op); addEventListener('keydown', teclas);
     return;
   }
-  if (zpEstado !== 'n') { zpSvg.style.visibility = ''; zpStage.style.background = ''; zpEstado = 'n'; }
-  const t = `translate(${(W / 2 + dx).toFixed(1)} ${(H / 2 + dy).toFixed(1)}) scale(${s.toFixed(3)}) rotate(${(-4 * Math.sin(Math.PI * p)).toFixed(2)}) translate(${-zpGeo.ix} ${-zpGeo.iy})`;
-  if (t !== zpClip.getAttribute('transform')) zpClip.setAttribute('transform', t);
+  removeEventListener('wheel', frenar, op); removeEventListener('touchmove', frenar, op); removeEventListener('keydown', teclas);
+  lenis?.start(); fijar();
 }
-document.fonts?.ready.then(() => { zpGeo = null; palabra(); });
-addEventListener('resize', () => { zpGeo = null; });
+function zoomPalabra(adelante) {
+  zpAnimando = true;
+  zpTop = Math.round(zp.getBoundingClientRect().top + scrollY);
+  bloquear(true);
+  if (!adelante) zpStage.classList.remove('es-blanco');
+  const g = geometriaI();
+  const cuadros = [
+    { transform: 'translate(0px,0px) scale(1) rotate(0deg)' },
+    { transform: `translate(${g.dx * 0.5}px,${g.dy * 0.5}px) scale(${Math.sqrt(g.s) * 0.8}) rotate(-4deg)`, offset: 0.55 },
+    { transform: `translate(${g.dx}px,${g.dy}px) scale(${g.s}) rotate(0deg)` },
+  ];
+  const anim = zpWord.animate(cuadros, { duration: 1300, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'both', direction: adelante ? 'normal' : 'reverse' });
+  anim.onfinish = () => {
+    zpEstado = adelante ? 'blanco' : 'oscuro';
+    zpStage.classList.toggle('es-blanco', adelante);
+    if (!adelante) { anim.cancel(); zpWord.style.transform = ''; }
+    navegacion();
+    setTimeout(() => { bloquear(false); zpAnimando = false; ultimoY = scrollY; }, 80);
+  };
+}
+function palabra() {
+  const y = scrollY, baja = y > ultimoY, sube = y < ultimoY; ultimoY = y;
+  if (zpAnimando) return;
+  const r = zp.getBoundingClientRect(), H = innerHeight;
+  if (zpEstado === 'oscuro' && r.bottom <= 0) { zpEstado = 'blanco'; zpStage.classList.add('es-blanco'); return; }
+  if (zpEstado === 'blanco' && r.top >= H) { zpEstado = 'oscuro'; zpStage.classList.remove('es-blanco'); zpWord.getAnimations().forEach((a) => a.cancel()); zpWord.style.transform = ''; return; }
+  if (quieto) { const b = r.top < H * 0.3; zpEstado = b ? 'blanco' : 'oscuro'; zpStage.classList.toggle('es-blanco', b); return; }
+  if (zpEstado === 'oscuro' && baja && r.top <= H * 0.15 && r.top > -H * 0.6) zoomPalabra(true);
+  else if (zpEstado === 'blanco' && sube && r.top >= -H * 0.15 && r.top < H * 0.6) zoomPalabra(false);
+}
 
 /* ── GALERÍA: fotos agrupadas que se dispersan con el scroll ── */
 const gal = $('#Gallery');
@@ -107,13 +131,12 @@ const destinos = fotos.map((_, i) => {
 });
 function galeria() {
   const r = gal.getBoundingClientRect();
+  if (r.bottom < -100 || r.top > innerHeight + 100) return;
   const p = lim(-r.top / (gal.offsetHeight - innerHeight));
   const e = 1 - Math.pow(1 - p, 3);
   fotos.forEach((f, i) => {
     const d = destinos[i];
-    f.style.setProperty('--tx', `${d.x * e}px`);
-    f.style.setProperty('--ty', `${d.y * e}px`);
-    f.style.setProperty('--rot', `${d.r * (0.4 + e)}deg`);
+    f.style.transform = `translate3d(${(d.x * e).toFixed(1)}px,${(d.y * e).toFixed(1)}px,0) rotate(${(d.r * (0.4 + e)).toFixed(2)}deg)`;
   });
 }
 

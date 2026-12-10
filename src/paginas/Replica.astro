@@ -187,13 +187,7 @@ const I = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
 
 <!-- PALABRA GIGANTE -->
 <section class="zoompal" id="zoompal" aria-hidden="true">
-  <div class="zoompal__stage">
-    <svg class="zoompal__svg">
-      <defs><clipPath id="zp-clip" clipPathUnits="userSpaceOnUse"><text id="zp-text" x="0" y="0">{t('PORTAFOLIO', 'PORTFOLIO')}</text></clipPath></defs>
-      <text id="zp-medida" x="0" y="0" opacity="0">{t('PORTAFOLIO', 'PORTFOLIO')}</text>
-      <rect width="100%" height="100%" fill="#FAFAFA" clip-path="url(#zp-clip)" />
-    </svg>
-  </div>
+  <div class="zoompal__stage"><p class="zp-palabra" id="zp-palabra">{t('PORTAFOLIO', 'PORTFOLIO')}</p></div>
 </section>
 
 <!-- PORTAFOLIO CLARO -->
