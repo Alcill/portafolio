@@ -194,35 +194,24 @@ $$('dialog').forEach((d) => {
 const toast = $('#toast');
 const avisar = (m) => { toast.textContent = m; toast.classList.add('ver'); setTimeout(() => toast.classList.remove('ver'), 2600); };
 
-/* ── CONTACTO (mailto) ── */
+/* ── CONTACTO: FormSubmit ── */
 const cfg = window.__cfg || {};
-$('#form-contacto')?.addEventListener('submit', (e) => {
+const fc = $('#form-contacto');
+fc?.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const f = new FormData(e.target);
-  const asunto = encodeURIComponent(`Portafolio — ${f.get('nombre')}`);
-  const cuerpo = encodeURIComponent(`${f.get('mensaje')}\n\n${f.get('nombre')} · ${f.get('correo')}`);
-  location.href = `mailto:${cfg.correo}?subject=${asunto}&body=${cuerpo}`;
-  avisar(cfg.enviado);
+  if (!fc.reportValidity()) return;
+  const f = new FormData(fc);
+  if (f.get('_honey')) return;
+  const boton = $('.btn-enviar', fc); const txt = boton.textContent;
+  boton.disabled = true; boton.textContent = cfg.enviando;
+  try {
+    const r = await fetch(`https://formsubmit.co/ajax/${cfg.correo}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ nombre: f.get('nombre'), email: f.get('correo'), mensaje: f.get('mensaje'), _subject: `Portafolio: mensaje de ${f.get('nombre')}`, _template: 'table', _captcha: 'false' }),
+    });
+    if (!r.ok) throw new Error();
+    fc.reset(); avisar(cfg.enviado);
+  } catch { avisar(cfg.fallo); }
+  boton.disabled = false; boton.textContent = txt;
 });
-
-/* ── COMENTARIOS: guardados en este navegador hasta conectar un backend ── */
-const lista = $('#coment-lista');
-const clave = 'comentarios-portafolio';
-const leer = () => { try { return JSON.parse(localStorage.getItem(clave)) || []; } catch { return []; } };
-function pintarComentarios() {
-  const cs = leer();
-  $('#n-coment').textContent = cs.length;
-  if (!cs.length) return;
-  lista.innerHTML = '';
-  cs.slice().reverse().forEach((c) => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = c.n; li.append(b, document.createTextNode(c.t)); lista.append(li); });
-}
-$('#form-coment')?.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const f = new FormData(e.target);
-  const cs = leer(); cs.push({ n: String(f.get('nombre')).slice(0, 60), t: String(f.get('comentario')).slice(0, 500) });
-  try { localStorage.setItem(clave, JSON.stringify(cs)); } catch {}
-  e.target.reset(); pintarComentarios(); avisar(cfg.publicado);
-});
-pintarComentarios();
-
 $$('[data-lineas]').forEach((sec) => lineas(sec, sec.dataset.lineas === 'claro' ? 'rgba(110,100,150,.26)' : 'rgba(170,160,230,.16)'));

@@ -1,30 +1,5 @@
 export const proyectos = [
   {
-    slug: 'riego-iot',
-    anio: '2025 – 2026',
-    estado: { es: 'En producción', en: 'In production' },
-    enlace: null,
-    destacado: true,
-    titulo: {
-      es: 'Sistema web IoT de monitoreo y riego automático',
-      en: 'IoT monitoring and automatic irrigation system',
-    },
-    resumen: {
-      es: 'Nodos en campo que miden humedad y temperatura, y accionan el riego sin intervención humana.',
-      en: 'Field nodes that measure humidity and temperature, and trigger irrigation with no human input.',
-    },
-    descripcion: {
-      es: 'Desarrollo completo del sistema: el firmware de los nodos y del gateway sobre ESP32 con radio LoRa, la API REST que recibe la telemetría, y la aplicación web donde se consulta el estado del cultivo y se programan los riegos. Hoy está desplegado en la nube y en operación con usuarios reales.',
-      en: 'End-to-end development: node and gateway firmware on ESP32 with LoRa radio, the REST API that ingests telemetry, and the web application where crop status is monitored and irrigation is scheduled. It is deployed in the cloud and running with real users.',
-    },
-    reconocimiento: {
-      es: '1.er lugar · Expo Ciencia Emprende UAGRM 2026',
-      en: '1st place · Expo Ciencia Emprende UAGRM 2026',
-    },
-    stack: ['Laravel', 'PHP', 'PostgreSQL', 'API REST', 'ESP32', 'LoRa', 'AWS'],
-    capturas: [],
-  },
-  {
     slug: 'camiplace',
     anio: '2025 – 2026',
     estado: { es: 'En producción', en: 'In production' },
@@ -68,4 +43,29 @@ export const proyectos = [
     stack: ['Astro', 'TypeScript', 'Three.js', 'MapLibre GL', 'GSAP', 'Cloudflare Pages'],
     capturas: [],
   },
+  {
+    slug: 'riego-iot',
+    anio: '2025 – 2026',
+    estado: { es: 'En producción', en: 'In production' },
+    enlace: null,
+    destacado: true,
+    titulo: {
+      es: 'Sistema web IoT de monitoreo y riego automático',
+      en: 'IoT monitoring and automatic irrigation system',
+    },
+    resumen: {
+      es: 'Nodos en campo que miden humedad y temperatura, y accionan el riego sin intervención humana.',
+      en: 'Field nodes that measure humidity and temperature, and trigger irrigation with no human input.',
+    },
+    descripcion: {
+      es: 'Desarrollo completo del sistema: el firmware de los nodos y del gateway sobre ESP32 con radio LoRa, la API REST que recibe la telemetría, y la aplicación web donde se consulta el estado del cultivo y se programan los riegos. Hoy está desplegado en la nube y en operación con usuarios reales.',
+      en: 'End-to-end development: node and gateway firmware on ESP32 with LoRa radio, the REST API that ingests telemetry, and the web application where crop status is monitored and irrigation is scheduled. It is deployed in the cloud and running with real users.',
+    },
+    reconocimiento: {
+      es: '1.er lugar · Expo Ciencia Emprende UAGRM 2026',
+      en: '1st place · Expo Ciencia Emprende UAGRM 2026',
+    },
+    stack: ['Laravel', 'PHP', 'PostgreSQL', 'API REST', 'ESP32', 'LoRa', 'AWS'],
+    capturas: [],
+  }
 ];

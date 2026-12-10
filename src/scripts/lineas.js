@@ -18,7 +18,7 @@ export function lineas(seccion, color) {
   caja.append(cv);
   seccion.prepend(caja);
   const ctx = cv.getContext('2d');
-  const PASO = 14, NIVELES = 0.16, ESC = 1 / 520;
+  const PASO = innerWidth < 768 ? 22 : 14, NIVELES = 0.16, ESC = 1 / 520;
   let w = 0, h = 0, dpr = 1, visible = false;
   const raton = { x: -9999, y: -9999, sx: -9999, sy: -9999, f: 0, sf: 0 };
 
