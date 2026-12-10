@@ -23,7 +23,7 @@ export function lineas(seccion, color) {
   const raton = { x: -9999, y: -9999, sx: -9999, sy: -9999, f: 0, sf: 0 };
 
   function medir() {
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = Math.min(devicePixelRatio || 1, 1.5);
     w = cv.clientWidth; h = cv.clientHeight;
     cv.width = w * dpr; cv.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -61,22 +61,28 @@ export function lineas(seccion, color) {
     }
     ctx.stroke();
   }
-  function ciclo(ms) {
+  let corriendo = false, ultimoOy = -1, t = 0;
+  function pedir() { if (!corriendo && visible) { corriendo = true; requestAnimationFrame(ciclo); } }
+  function ciclo() {
+    corriendo = false;
     if (!visible) return;
-    const t = ms * 0.00002;
     raton.sx += (raton.x - raton.sx) * 0.12; raton.sy += (raton.y - raton.sy) * 0.12;
     raton.sf += (raton.f - raton.sf) * 0.06;
     raton.f *= 0.985;
-    dibujar(t);
-    requestAnimationFrame(ciclo);
+    const oy = Math.max(0, -seccion.getBoundingClientRect().top);
+    const activo = raton.sf > 0.01 || raton.f > 0.01;
+    if (activo) t += 0.0006;
+    if (activo || oy !== ultimoOy) { dibujar(t); ultimoOy = oy; }
+    if (activo) pedir();
   }
+  addEventListener('scroll', pedir, { passive: true });
   addEventListener('pointermove', (e) => {
     const b = cv.getBoundingClientRect();
     if (e.clientY < b.top || e.clientY > b.bottom) return;
-    raton.x = e.clientX - b.left; raton.y = e.clientY - b.top; raton.f = 1;
+    raton.x = e.clientX - b.left; raton.y = e.clientY - b.top; raton.f = 1; pedir();
     if (raton.sx < -999) { raton.sx = raton.x; raton.sy = raton.y; }
   }, { passive: true });
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) requestAnimationFrame(ciclo); }).observe(seccion);
-  addEventListener('resize', medir);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; ultimoOy = -1; pedir(); }).observe(seccion);
+  addEventListener('resize', () => { medir(); ultimoOy = -1; pedir(); });
   medir();
 }

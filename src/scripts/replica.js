@@ -48,7 +48,7 @@ function navegacion() {
   marcar(id);
   const r = claro.getBoundingClientRect();
   const z = $('#zoompal').getBoundingClientRect();
-  const zBlanco = z.bottom > 40 && -z.top / (innerHeight * 1.3) > 0.62;
+  const zBlanco = z.bottom > 40 && z.top < 0 && zpBlanco;
   nav.classList.toggle('claro', (r.top < 40 && r.bottom > 40) || zBlanco);
 }
 
@@ -70,19 +70,30 @@ function medirPalabra() {
   const bb = zpTxt.getBBox();
   const i = zpTxt.textContent.indexOf('I');
   const c = zpTxt.getExtentOfChar(i);
-  zpGeo = { wx: bb.x + bb.width / 2, wy: bb.y + bb.height / 2, ix: c.x + c.width / 2, iy: c.y + c.height * 0.5, w: bb.width };
+  zpGeo = { wx: bb.x + bb.width / 2, wy: bb.y + bb.height / 2, ix: c.x + c.width / 2, iy: c.y + c.height * 0.5, w: bb.width, sw: c.width * 0.42, sh: c.height * 0.6 };
 }
+const zpSvg = $('.zoompal__svg');
+const zpStage = $('.zoompal__stage');
+let zpEstado = '', zpBlanco = false;
 function palabra() {
-  if (!zpGeo) medirPalabra();
   const W = innerWidth, H = innerHeight;
   const r = zp.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > H) return;
+  if (!zpGeo) medirPalabra();
   const p = lim(-r.top / (H * 1.3));
   const e = p * p * (3 - 2 * p);
   const s0 = (W * 0.86) / zpGeo.w, s1 = Math.max(W, H) * 1.6;
   const s = s0 * Math.pow(s1 / s0, e);
   const k = 1 - e;
   const dx = -s0 * (zpGeo.wx - zpGeo.ix) * k, dy = -s0 * (zpGeo.wy - zpGeo.iy) * k;
-  zpClip.setAttribute('transform', `translate(${W / 2 + dx} ${H / 2 + dy}) scale(${s}) rotate(${-4 * Math.sin(Math.PI * p)}) translate(${-zpGeo.ix} ${-zpGeo.iy})`);
+  zpBlanco = s * zpGeo.sw > Math.max(W, H) * 1.15 && s * zpGeo.sh > H * 1.15;
+  if (zpBlanco) {
+    if (zpEstado !== 'b') { zpSvg.style.visibility = 'hidden'; zpStage.style.background = '#FAFAFA'; zpEstado = 'b'; }
+    return;
+  }
+  if (zpEstado !== 'n') { zpSvg.style.visibility = ''; zpStage.style.background = ''; zpEstado = 'n'; }
+  const t = `translate(${(W / 2 + dx).toFixed(1)} ${(H / 2 + dy).toFixed(1)}) scale(${s.toFixed(3)}) rotate(${(-4 * Math.sin(Math.PI * p)).toFixed(2)}) translate(${-zpGeo.ix} ${-zpGeo.iy})`;
+  if (t !== zpClip.getAttribute('transform')) zpClip.setAttribute('transform', t);
 }
 document.fonts?.ready.then(() => { zpGeo = null; palabra(); });
 addEventListener('resize', () => { zpGeo = null; });
@@ -107,7 +118,7 @@ function galeria() {
 }
 
 let pend = false;
-function cuadro() { pend = false; heroe(); navegacion(); trayectoria(); palabra(); galeria(); }
+function cuadro() { pend = false; heroe(); palabra(); navegacion(); galeria(); }
 addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(cuadro); } }, { passive: true });
 addEventListener('resize', cuadro);
 cuadro();

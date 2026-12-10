@@ -85,14 +85,14 @@ const I = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
 <!-- HERO PARALLAX -->
 <section id="Home" class="parallax">
   <div class="parallax__stage">
-    <img class="capa capa--cielo" src="/hero/cielo.webp" alt="" data-v="0.12" />
-    <img class="capa capa--ciudad" src="/hero/ciudad.webp" alt="" data-v="0.3" />
+    <img fetchpriority="high" class="capa capa--cielo" src="/hero/cielo-1920.webp" srcset="/hero/cielo-1280.webp 1280w, /hero/cielo-1920.webp 1920w, /hero/cielo.webp 2688w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" decoding="async" alt="" data-v="0.12" />
+    <img class="capa capa--ciudad" src="/hero/ciudad-1920.webp" srcset="/hero/ciudad-1280.webp 1280w, /hero/ciudad-1920.webp 1920w, /hero/ciudad.webp 2688w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" decoding="async" alt="" data-v="0.3" />
     <h1 class="parallax__title">
       <span>{t('Bienvenido a mi', 'Welcome to my')}</span>
       <span>{t('Portafolio', 'Portfolio')}</span>
     </h1>
-    <img class="capa capa--azotea" src="/hero/azotea.webp" alt="" data-v="0.55" />
-    <img class="capa capa--figura" src="/hero/figura.webp" alt={t('Alcides de espaldas mirando la ciudad', 'Alcides looking at the city')} data-v="0.55" />
+    <img class="capa capa--azotea" src="/hero/azotea-1920.webp" srcset="/hero/azotea-1280.webp 1280w, /hero/azotea-1920.webp 1920w, /hero/azotea.webp 2688w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" decoding="async" alt="" data-v="0.55" />
+    <img class="capa capa--figura" src="/hero/figura-1920.webp" srcset="/hero/figura-1280.webp 1280w, /hero/figura-1920.webp 1920w, /hero/figura.webp 2688w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" decoding="async" alt={t('Alcides de espaldas mirando la ciudad', 'Alcides looking at the city')} data-v="0.55" />
     <div class="capa capa--suelo" data-v="0.55"></div>
     <div class="parallax__fade"></div>
   </div>
@@ -160,7 +160,7 @@ const I = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
                 const n = c.hojas.length, slot = n > 1 ? -1 + (2 * i) / (n - 1) : 0, depth = n - 1 - i;
                 return (
                   <button type="button" class={`gf-sheet${h.img ? ' gf-sheet--art' : ''}`} data-modal-hoja={h.modal} data-tab-hoja={h.tab} aria-label={h.nombre} tabindex="-1" style={`--gf-slot:${slot};--gf-depth:${depth};--gf-jx:${jit[i][0]}px;--gf-jr:${jit[i][1]}deg;z-index:${i + 1}`}>
-                    {h.img ? <img class="gf-sheet-art" src={h.img} alt="" loading="lazy" /> : (
+                    {h.img ? <img class="gf-sheet-art" src={h.img} alt="" loading="lazy" decoding="async" /> : (
                       <>
                         <div class="gf-sheet-head"><span class="gf-sheet-name">{h.nombre}</span><span class="gf-sheet-meta">{h.meta}</span></div>
                         {h.cert ? <span class="gf-sello"><Fragment set:html={I('award', 26)} /></span> : null}
@@ -211,7 +211,7 @@ const I = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
       <div class="carrusel__pista">
         {listaProy.map((p, i) => (
           <article class="card soft-card-shadow" data-i={i}>
-            <div class="card__img">{p.portada && <img src={p.portada} alt="" loading="lazy" />}</div>
+            <div class="card__img">{p.portada && <img src={p.portada} alt="" loading="lazy" decoding="async" />}</div>
             <div class="card__txt">
               <h3 class="card__tit">{p.titulo[lang]}</h3>
               <p class="card__desc">{p.resumen[lang]}</p>
@@ -262,7 +262,7 @@ const I = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
   <div id="Gallery" class="galeria">
     <p class="galeria__h section-label">{t('Galería', 'Gallery')}</p>
     <div class="galeria__stage">
-      {fotosGaleria.map((src, i) => <figure class="polaroid" style={`--i:${i}`}><img src={src} alt="" loading="lazy" /></figure>)}
+      {fotosGaleria.map((src, i) => <figure class="polaroid" style={`--i:${i}`}><img src={src} alt="" loading="lazy" decoding="async" /></figure>)}
     </div>
   </div>
 
